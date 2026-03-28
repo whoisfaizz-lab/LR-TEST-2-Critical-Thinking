@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LR TEST 2 | Critical Thinking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #f0f4f8; 
+            overflow-x: hidden;
+            color: #1e293b;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .page-transition { animation: fadeIn 0.5s ease-out forwards; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Fast Tap Optimization */
+        .fast-tap {
+            touch-action: manipulation;
+        }
+
+        input[type="radio"]:checked + label {
+            border-color: #2563eb; 
+            background-color: #eff6ff; 
+        }
+        input[type="radio"]:checked + label .opt-letter {
+            background-color: #2563eb; 
+            color: white;
+            border-color: #2563eb;
+        }
+        
+        .correct-ans {
+            border-color: #10b981 !important; 
+            background-color: #ecfdf5 !important; 
+            color: #065f46 !important;
+        }
+        .correct-ans .opt-letter {
+            background-color: #10b981 !important;
+            color: white !important;
+            border-color: #10b981 !important;
+        }
+        
+        .wrong-ans {
+            border-color: #ef4444 !important; 
+            background-color: #fef2f2 !important; 
+            color: #991b1b !important;
+        }
+        .wrong-ans .opt-letter {
+            background-color: #ef4444 !important;
+            color: white !important;
+            border-color: #ef4444 !important;
+        }
+
+        @keyframes pulseRed {
+            0%, 100% { background-color: #fef2f2; color: #b91c1c; }
+            50% { background-color: #fee2e2; color: #991b1b; }
+        }
+        .timer-warning {
+            animation: pulseRed 1s infinite;
+            border-color: #ef4444 !important;
+        }
+
+        .slo-bar-bg { background-color: #e2e8f0; border-radius: 9999px; height: 8px; width: 100%; overflow: hidden; }
+        .slo-bar-fill { height: 100%; transition: width 1s ease-in-out; }
+        .progress-bar-fill { transition: width 0.3s ease-in-out; }
+        
+        /* Padding for safe areas on mobile devices */
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom, 16px); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center">
+
+    <!-- Screen 1: Access Gate -->
+    <div id="gate-screen" class="min-h-screen w-full flex items-center justify-center p-4 md:p-6 page-transition">
+        <div class="max-w-md w-full bg-white rounded-[2rem] md:rounded-[2.5rem] shadow-2xl p-6 md:p-10 text-center border border-blue-100">
+            <div class="select-none">
+                <h1 class="text-3xl md:text-4xl font-extrabold text-blue-700 mb-1 tracking-tighter">EXAMIFY.PK</h1>
+                <div class="h-1 w-12 bg-blue-600 mx-auto rounded-full mb-4"></div>
+            </div>
+            <h2 class="text-base md:text-lg font-bold text-slate-700 mb-8 uppercase tracking-widest">MDCAT JUNOON BATCH</h2>
+            
+            <div class="space-y-5 md:space-y-6">
+                <div class="relative">
+                    <input type="text" id="access-code" placeholder="ENTER JUNOON CODE" 
+                           class="w-full px-4 py-4 md:px-6 md:py-5 rounded-xl md:rounded-2xl bg-slate-50 border-2 border-transparent focus:border-blue-500 focus:bg-white focus:outline-none text-center text-lg md:text-xl font-black uppercase tracking-[0.2em] transition-all">
+                </div>
+                
+                <button onclick="unlockContent()" 
+                        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-4 md:py-5 rounded-xl md:rounded-2xl shadow-xl shadow-blue-200 transform active:scale-95 transition-all text-base md:text-lg flex items-center justify-center gap-2">
+                    <span>START TEST</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+                
+                <p id="error-msg" class="text-red-500 font-bold text-sm hidden">Invalid Access Code! Contact Admin</p>
+            </div>
+
+            <p class="mt-8 md:mt-10 text-slate-400 text-[10px] md:text-xs font-semibold uppercase tracking-widest">LR TEST 2 • 20 MCQs</p>
+        </div>
+    </div>
+
+    <!-- Screen 2: App Container -->
+    <div id="main-app" class="hidden w-full max-w-5xl mx-auto px-0 md:px-8 py-0 md:py-8 flex-col flex-grow page-transition relative pb-28 md:pb-0">
+        
+        <!-- Mobile Optimized Sticky Header -->
+        <header class="sticky top-0 md:top-4 z-40 bg-white/95 backdrop-blur-md shadow-sm md:shadow-md border-b md:border border-blue-100 md:rounded-[2rem] p-3 md:p-6 w-full flex flex-col gap-2 md:flex-row md:justify-between transition-all mb-6 md:mb-8">
+            <div class="flex justify-between items-center w-full md:w-auto">
+                <div class="text-left cursor-pointer select-none flex-shrink-0" id="header-logo">
+                    <h1 class="text-xl md:text-3xl font-extrabold text-blue-700 tracking-tighter hover:scale-105 transition-transform origin-left">EXAMIFY.PK</h1>
+                    <p class="text-[8px] md:text-xs font-bold text-blue-400 uppercase tracking-widest hidden md:block">MDCAT 2026 PREP</p>
+                </div>
+                
+                <!-- Timer Display -->
+                <div id="timer-container" class="bg-red-50 border border-red-200 text-red-700 text-sm md:text-lg font-black rounded-lg md:rounded-xl px-3 py-1.5 md:px-5 md:py-3 shadow-inner flex items-center gap-1.5 md:gap-2">
+                    <i class="fa-solid fa-clock"></i> <span id="timer-display">20:00</span>
+                </div>
+
+                <!-- Desktop Score Display -->
+                <div id="score-display" class="hidden md:hidden bg-white px-6 py-2 rounded-xl border-2 border-blue-600 items-center gap-4 justify-center shadow-md">
+                    <div class="text-right">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Test Score</p>
+                        <p class="text-xl font-black text-blue-700"><span id="score-value">0</span> / 20</p>
+                    </div>
+                    <div class="h-10 w-10 bg-blue-600 text-white rounded-full flex items-center justify-center text-xl shadow-inner flex-shrink-0">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Attempted Progress Bar -->
+            <div id="progress-container" class="bg-blue-50 border border-blue-100 rounded-lg md:rounded-xl px-3 py-1.5 md:px-3 md:py-2 shadow-inner w-full md:w-64 flex flex-col justify-center">
+                <div class="flex justify-between items-center mb-1 w-full gap-4">
+                    <span class="text-[9px] md:text-[10px] font-black text-blue-600 uppercase tracking-widest">Attempted</span>
+                    <span class="text-[10px] md:text-xs font-black text-blue-800"><span id="attempted-count">0</span> / 20</span>
+                </div>
+                <div class="w-full bg-blue-200/50 rounded-full h-1.5 md:h-2">
+                    <div id="live-progress-bar" class="bg-blue-600 h-1.5 md:h-2 rounded-full progress-bar-fill" style="width: 0%"></div>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-grow flex flex-col w-full px-3 md:px-0">
+            <div class="mb-5 md:mb-8 px-3 md:px-4 border-l-4 border-blue-600">
+                <h2 class="text-lg md:text-2xl font-black text-slate-800 uppercase tracking-tight">LR TEST 2: Critical Thinking</h2>
+                <p class="text-slate-500 text-[10px] md:text-sm font-semibold mt-1 md:mt-2">
+                    <i class="fa-solid fa-brain text-blue-500 mr-1 md:mr-1.5"></i>Official Practice Test. Ensure you answer all 20 questions before the timer runs out.
+                </p>
+            </div>
+
+            <!-- SLO Report (Hidden until submit) -->
+            <div id="slo-report-container" class="hidden mb-8 md:mb-12 bg-white rounded-[1.25rem] md:rounded-[2rem] border md:border-2 border-slate-200 shadow-lg md:shadow-xl p-4 md:p-8 page-transition">
+                <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 md:gap-4 mb-4 md:mb-6 border-b border-slate-100 pb-4 md:pb-5">
+                    <div class="flex items-center gap-3 md:gap-4">
+                        <div class="w-10 h-10 md:w-12 md:h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-xl md:text-2xl shadow-inner shrink-0">
+                            <i class="fa-solid fa-chart-pie"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg md:text-2xl font-black text-slate-800 tracking-tight">Test Performance Analysis</h2>
+                            <p class="text-slate-500 text-[10px] md:text-sm font-medium mt-0.5 md:mt-1">Detailed performance breakdown across Critical Thinking topics.</p>
+                        </div>
+                    </div>
+                    <button onclick="document.getElementById('questions-container').scrollIntoView({behavior: 'smooth'})" class="px-4 py-2 md:px-5 md:py-2.5 bg-slate-100 hover:bg-blue-50 text-blue-600 font-bold rounded-lg md:rounded-xl transition-colors flex items-center justify-center gap-2 text-xs md:text-sm whitespace-nowrap active:scale-95">
+                        Review Answers <i class="fa-solid fa-arrow-down"></i>
+                    </button>
+                </div>
+                <div id="slo-list" class="space-y-3 md:space-y-6">
+                    <!-- SLO results injected via JS -->
+                </div>
+            </div>
+
+            <!-- Questions Container -->
+            <div id="questions-container" class="space-y-4 md:space-y-6"></div>
+
+            <!-- Desktop Action Buttons -->
+            <div class="hidden md:flex mt-12 pt-8 border-t-2 border-blue-100 flex-row justify-between items-center gap-4" id="desktop-actions">
+                <button id="submit-btn" class="px-10 py-4 w-full bg-blue-600 text-white font-extrabold rounded-2xl shadow-lg shadow-blue-200 hover:bg-blue-700 active:scale-95 transition-all flex items-center justify-center gap-3 text-lg">
+                    <i class="fa-solid fa-clipboard-check text-xl"></i> SUBMIT TEST
+                </button>
+                
+                <!-- Post Submit Action Buttons -->
+                <div id="post-submit-actions" class="hidden w-full flex-row gap-4">
+                    <button onclick="shareResultsWhatsApp()" class="flex-1 px-8 py-4 bg-green-500 text-white font-extrabold rounded-2xl shadow-lg shadow-green-200 hover:bg-green-600 active:scale-95 transition-all flex items-center justify-center gap-3 text-lg">
+                        <i class="fa-brands fa-whatsapp text-2xl"></i> SHARE RESULTS
+                    </button>
+                    <button onclick="window.location.reload()" class="flex-1 px-8 py-4 bg-slate-200 text-slate-700 font-extrabold rounded-2xl shadow-sm hover:bg-slate-300 active:scale-95 transition-all flex items-center justify-center gap-3 text-lg">
+                        <i class="fa-solid fa-rotate-right text-xl"></i> RETAKE TEST
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <footer class="mt-10 md:mt-16 mb-4 md:mb-8 py-6 md:py-8 text-center border-t border-slate-200">
+            <p class="text-[10px] md:text-xs font-bold text-slate-400 tracking-[0.2em]">© EXAMIFY.PK - MDCAT PREP <span id="current-year"></span></p>
+        </footer>
+    </div>
+
+    <!-- Mobile Bottom Action Bar -->
+    <div id="mobile-action-bar" class="md:hidden fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-md border-t border-slate-200 p-4 z-50 shadow-[0_-5px_15px_-3px_rgba(0,0,0,0.08)] pb-safe transition-transform duration-300 transform translate-y-full">
+        <!-- Pre-submit state -->
+        <div id="mobile-progress-state" class="flex justify-between items-center w-full">
+            <div class="text-left flex flex-col">
+                <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Questions</span>
+                <span class="text-sm font-black text-slate-800"><span id="mobile-attempted-count">0</span> / 20</span>
+            </div>
+            <button id="mobile-submit-btn" class="px-6 py-2.5 bg-blue-600 text-white font-extrabold rounded-xl shadow-md shadow-blue-200 active:scale-95 transition-all text-sm flex items-center gap-2">
+                <i class="fa-solid fa-clipboard-check"></i> SUBMIT
+            </button>
+        </div>
+        <!-- Post-submit state -->
+        <div id="mobile-result-state" class="hidden flex-col justify-center items-center w-full gap-3">
+            <div class="flex justify-between items-center w-full">
+                <div class="text-left flex items-center gap-3">
+                    <div class="h-9 w-9 bg-blue-600 text-white rounded-full flex items-center justify-center text-lg shadow-inner">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Score</span>
+                        <span class="text-base font-black text-blue-700"><span id="mobile-score-value">0</span> / 20</span>
+                    </div>
+                </div>
+            </div>
+            <div class="flex w-full gap-2">
+                <button onclick="shareResultsWhatsApp()" class="flex-1 py-3 bg-green-500 text-white font-extrabold rounded-xl shadow-md shadow-green-200 active:scale-95 transition-all text-sm flex justify-center items-center gap-2">
+                    <i class="fa-brands fa-whatsapp text-lg"></i> SHARE
+                </button>
+                <button onclick="window.location.reload()" class="flex-1 py-3 bg-slate-200 text-slate-700 font-extrabold rounded-xl shadow-sm hover:bg-slate-300 active:scale-95 transition-all text-sm flex justify-center items-center gap-2">
+                    <i class="fa-solid fa-rotate-right"></i> RETAKE
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Motivational Easter Egg Modal -->
+    <div id="egg-modal" class="fixed inset-0 bg-blue-900/90 backdrop-blur-md hidden flex-col items-center justify-center z-50 p-6 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-[2rem] md:rounded-[3rem] p-8 md:p-10 max-w-md w-full text-center shadow-2xl scale-0 transition-transform duration-500" id="egg-content">
+            <div class="w-16 h-16 md:w-20 md:h-20 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-5 md:mb-6 border-4 border-blue-100 shadow-inner">
+                <i class="fa-solid fa-lightbulb text-3xl md:text-4xl text-blue-600"></i>
+            </div>
+            <h3 class="text-xl md:text-2xl font-black text-blue-700 mb-3 md:mb-4 uppercase tracking-tighter">Critical Mind!</h3>
+            <p class="text-sm md:text-base text-slate-600 font-medium leading-relaxed mb-6 md:mb-8 italic">"A brilliant doctor doesn't just know facts; they analyze, deduce, and think critically. Let your <span class="text-blue-600 font-bold">Junoon</span> guide your reasoning!"</p>
+            <button onclick="closeEgg()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 md:py-4 rounded-xl md:rounded-2xl shadow-lg transition-colors active:scale-95 transform text-sm md:text-base">CONTINUE TEST</button>
+        </div>
+    </div>
+
+    <script>
+        const VALID_CODES = ["JUNOON-0010", "JUNOON-0020", "JUNOON-0030"];
+        document.getElementById('current-year').innerText = new Date().getFullYear();
+
+        // Topic Definitions for Test Performance Calibrator
+        const SLO_DEFS = {
+            "CT.1": "Analyzing Arguments & Assumptions",
+            "CT.2": "Drawing Deductions & Conclusions",
+            "CT.3": "Passage-Based Inferences",
+            "CT.4": "Syllogisms, Logic & Courses of Action"
+        };
+
+        // 20 Critical Thinking MCQs exactly from KIPS LR-25 TEST#6
+        const quizData = [
+            // Deductions & Conclusions
+            { id: 1, text: "<b>Statement:</b> Ali is a renowned sportsperson. All renowned sportspersons are fit and active. Ali earns a large amount every year through advertisements of various products.<br><br><b>Conclusions:</b><br>I. All renowned sportspersons earn large amount through advertisements.<br>II. Ali is fit and active.", options: ["Only conclusion I follows", "Only conclusion II follows", "Both I and II follow", "Neither I nor II follows"], answer: 1, slo: "CT.2", exp: "Conclusion I is false because the statement only specifies that <i>Ali</i> earns a large amount, not all sportspersons. Conclusion II is definitively true because Ali is a renowned sportsperson, and the premise states all renowned sportspersons are fit and active." },
+            { id: 2, text: "<b>Statement:</b> Quality has a price tag. Pakistan is allocating lots of funds to education.<br><br><b>Conclusions:</b><br>I. Quality of education in Pakistan would improve soon.<br>II. Funding alone can enhance quality of education.", options: ["Only conclusion I follows", "Only conclusion II follows", "Either I or II follows", "Neither I nor II follows"], answer: 3, slo: "CT.2", exp: "Conclusion I does not definitively follow because allocating funds does not guarantee immediate improvement. Conclusion II is false because while quality has a price tag, it does not mean funding 'alone' is sufficient to enhance quality. Therefore, neither follows." },
+
+            // Passage-Based Inferences (Q3-Q5)
+            { id: 3, text: "<b>Passage:</b> Pakistan is rich in wildlife and culture. It is home to many sorts of wildlife, from the Ibex to the Indus River Dolphin; and people from most countries in the world have made their home here.<br><br><b>Evaluate the Conclusion:</b> Pakistan is a rich country.", options: ["Definitely true", "Probably true", "Data inadequate", "Definitely false"], answer: 2, slo: "CT.3", exp: "The passage explicitly states Pakistan is rich in 'wildlife and culture'. It does not provide any financial or economic data to conclude that it is an economically 'rich country'. The data is inadequate." },
+            { id: 4, text: "<b>Passage:</b> Pakistan is rich in wildlife and culture. It is home to many sorts of wildlife, from the Ibex to the Indus River Dolphin; and people from most countries in the world have made their home here.<br><br><b>Evaluate the Conclusion:</b> People from all nationalities of the world live in Pakistan.", options: ["Definitely true", "Probably true", "Data inadequate", "Definitely false"], answer: 3, slo: "CT.3", exp: "The passage states that people from 'most' countries have made their home here. 'Most' does not equal 'all' nationalities. Therefore, the conclusion is definitely false based strictly on the text." },
+            { id: 5, text: "<b>Passage:</b> Pakistan is rich in wildlife and culture. It is home to many sorts of wildlife, from the Ibex to the Indus River Dolphin; and people from most countries in the world have made their home here.<br><br><b>Evaluate the Conclusion:</b> Pakistan is home to at least one dolphin species.", options: ["Definitely true", "Probably true", "Data inadequate", "Definitely false"], answer: 0, slo: "CT.3", exp: "The passage explicitly names the 'Indus River Dolphin' as part of the wildlife found in Pakistan. Therefore, it is definitely true that it is home to at least one dolphin species." },
+
+            // Deductions & Conclusions (Q6-Q7)
+            { id: 6, text: "<b>Passage:</b> Studies have shown that people who live in England are more likely to own their own homes than people living in Scotland, although there is little difference in the rate of homeownership amongst people who have the same level of educational achievement. The average level of educational achievement is significantly higher in England than in Scotland.<br><br><b>Evaluate the Conclusion:</b> People with high educational achievements are in a better position to buy their own homes than people with low educational achievements.", options: ["Definitely true", "Probably true", "Data inadequate", "Definitely false"], answer: 1, slo: "CT.2", exp: "Since people with the same education have similar homeownership rates across both countries, but England has both higher average education and higher overall homeownership, it is highly probable that higher education correlates with a better position to buy homes." },
+            { id: 7, text: "<b>Passage:</b> Studies have shown that people who live in England are more likely to own their own homes than people living in Scotland, although there is little difference in the rate of homeownership amongst people who have the same level of educational achievement. The average level of educational achievement is significantly higher in England than in Scotland.<br><br><b>Evaluate the Conclusion:</b> There is a low rate of homeownership in Scotland among people with relatively high educational achievements than people in England with much lower educational achievements.", options: ["Definitely true", "Probably true", "Data inadequate", "Definitely false"], answer: 3, slo: "CT.2", exp: "The passage establishes that homeownership rates are essentially equal for people with the <i>same</i> education level. If higher education boosts ownership, a highly educated Scottish person would have a higher rate than a lowly educated English person, making this conclusion definitively false." },
+
+            // Passage-Based Inferences
+            { id: 8, text: "<b>Passage:</b> As of January 2024, the global social media user base has reached 5.04 billion, covering 62.3% of the world's population... Businesses have also leveraged this trend, with 77% of companies relying on social media marketing.<br><br><b>Evaluate the Conclusion:</b> The use of social media as a marketing tool by companies is declining.", options: ["Definitely true", "Probably true", "Data inadequate", "Definitely false"], answer: 3, slo: "CT.3", exp: "The passage explicitly states that businesses have 'leveraged this trend' with 77% of companies relying on it. This high reliance directly contradicts the idea that its use is declining." },
+            { id: 9, text: "<b>Passage:</b> In a one day cricket match, the total runs made by a team were 200. Out of these, 160 runs were made by spinners.<br><br><b>Evaluate the Conclusion:</b> 80% of the team consist of spinners.", options: ["Definitely true", "Probably true", "Data inadequate", "Definitely false"], answer: 2, slo: "CT.3", exp: "160 runs out of 200 means spinners scored 80% of the <i>runs</i>. However, this gives absolutely no information about what percentage of the actual <i>players</i> on the team are spinners. The data is inadequate." },
+            { id: 10, text: "<b>Passage:</b> In a one day cricket match, the total runs made by a team were 200. Out of these, 160 runs were made by spinners.<br><br><b>Evaluate the Conclusion:</b> The opening batsmen were spinners.", options: ["Definitely true", "Probably true", "Data inadequate", "Definitely false"], answer: 2, slo: "CT.3", exp: "The passage only provides total runs and runs made by spinners. It provides no details regarding the batting order. Therefore, the data is completely inadequate to make this conclusion." },
+
+            // Arguments & Assumptions
+            { id: 11, text: "<b>Statement:</b> Can pollution be controlled?<br><br><b>Arguments:</b><br>I. Yes. If everyone realizes the hazards it may create and cooperates to get rid of it, pollution may be controlled.<br>II. No. The crowded highways, factories and industries and an ever-growing population eager to acquire more land are beyond control.", options: ["Only argument I is strong", "Only argument II is strong", "Either I or II is strong", "Both I and II are strong"], answer: 3, slo: "CT.1", exp: "Argument I provides a logical, constructive approach based on human cooperation. Argument II provides a highly practical, realistic view of the overwhelming physical and demographic challenges. Therefore, both are considered strong arguments in critical reasoning." },
+            { id: 12, text: "<b>Statement:</b> Should cutting of trees be banned altogether?<br><br><b>Arguments:</b><br>I. Yes. It is very much necessary to do so to restore ecological balance.<br>II. No. A total ban would harm timber based industries.", options: ["Only argument I is strong", "Only argument II is strong", "Either I or II is strong", "Both I and II are strong"], answer: 3, slo: "CT.1", exp: "Argument I presents a strong environmental reason for a ban. Argument II presents a valid, strong economic consequence against a 'total/altogether' ban. Both are strong, relevant points." },
+            { id: 13, text: "<b>Statement:</b> Education Minister stressed the need to stop the present examination system and its replacement by other methods which would measure the real merit of the students.<br><br><b>Assumptions:</b><br>I. Examinations should be abolished.<br>II. The present examination system does not measure the real merit of the students.", options: ["Only assumption I is implicit", "Only assumption II is implicit", "Both I and II are implicit", "Neither I nor II is implicit"], answer: 1, slo: "CT.1", exp: "The minister doesn't want to abolish assessment; he wants to replace the 'present system' with 'other methods'. Therefore, Assumption I is false. Assumption II is strongly implicit, as it is the exact reason given for needing the replacement." },
+            { id: 14, text: "<b>Statement:</b> The Government has decided to levy 2 percent on the tax amount payable for funding drought relief programmes.<br><br><b>Assumptions:</b><br>I. The Government does not have sufficient money to fund drought relief programmes.<br>II. The amount collected by way of surcharge may be adequate to fund these drought relief programmes.", options: ["Only assumption I is implicit", "Only assumption II is implicit", "Both I and II are implicit", "Neither I nor II is implicit"], answer: 2, slo: "CT.1", exp: "If the government already had the funds, they would not need a new levy (Assumption I is implicit). When a government sets a specific rate (2%), they assume that specific amount will be sufficient/adequate for their goal (Assumption II is implicit)." },
+            { id: 15, text: "<b>Statement:</b> The government is making efforts to boost tourism in State X.<br><br><b>Assumptions:</b><br>I. Tourism in State X dropped following political unrest.<br>II. Special discounts in the air fare have been announced.", options: ["Only assumption I is implicit", "Only assumption II is implicit", "Both I and II are implicit", "Neither I nor II is implicit"], answer: 3, slo: "CT.1", exp: "Political unrest is never mentioned and cannot be assumed as the reason for boosting tourism. Special airfare discounts might be a course of action, but it is not an underlying assumption of the statement itself. Neither is implicit." },
+
+            // Syllogisms, Logic & Courses of Action
+            { id: 16, text: "<b>Analogy:</b> Chair : Wood :: ?", options: ["Book : Print", "Plate : Food", "Mirror : Glass", "Purse : Money"], answer: 2, slo: "CT.4", exp: "The relationship is 'Object : Material it is primarily made of'. A chair is made of wood. Similarly, a mirror is primarily made of glass." },
+            { id: 17, text: "<b>Statements:</b><br>All cars are cats.<br>All fans are cats.<br><br><b>Conclusions:</b><br>I. All cars are fans.<br>II. Some fans are cars.", options: ["Both I and II follow", "Only II conclusion follows", "Either I or II follows", "Neither I nor II follows"], answer: 3, slo: "CT.4", exp: "Using a Venn diagram, 'cars' and 'fans' are two completely separate circles drawn entirely inside the larger 'cats' circle. Since there is no rule stating the 'cars' and 'fans' circles must overlap, neither conclusion logically follows." },
+            { id: 18, text: "Cholesterol is healthier than saturated fat.<br>Saturated fat is healthier than cyanide but less healthy than unsaturated fat.<br><b>Third Statement:</b> Cholesterol is healthier than unsaturated fat.<br><br>If the first two statements are true, the third statement is:", options: ["True", "False", "Uncertain", "None of these"], answer: 2, slo: "CT.4", exp: "We know C > S (Cholesterol > Saturated). We also know U > S (Unsaturated > Saturated). Because both C and U are greater than S, we have absolutely no data to compare C and U against each other. It is uncertain." },
+            { id: 19, text: "<b>Statement:</b> In a specific area of a country an acute famine have appeared.<br><br><b>Courses of action:</b><br>I. Major facilities of water and food should be provided straight away in that area.<br>II. Financial support should be given to bothered individuals from the Government.", options: ["Both of them follow", "Only I follows", "Only II follows", "None of them follows"], answer: 0, slo: "CT.4", exp: "During a severe crisis like a famine, immediate survival necessities (food/water) are the primary course of action (I follows). Additionally, providing financial relief is a standard, logical secondary measure for the affected population (II follows)." },
+            { id: 20, text: "<b>Statements:</b><br>I. The total amount of tobacco sold by tobacco-farmers has increased.<br>II. The number of adults who smoke has decreased.", options: ["Statement I is the cause and II is the effect", "Statement II is the cause and I is the effect", "Both statements are effects of a common cause", "Both statements are effects of independent causes"], answer: 3, slo: "CT.4", exp: "An increase in tobacco sales could be due to massive exports, alternative usages, or industrial demand. A decrease in smoking adults is likely due to health awareness or regulations. Since these two trends operate independently, they are effects of independent causes." }
+        ];
+
+        let userAnswers = {}; 
+        let isSubmitted = false;
+        let eggClicks = 0;
+        
+        let totalTimeSeconds = quizData.length * 60; // 20 mins
+        let timerInterval;
+
+        const gateScreen = document.getElementById('gate-screen');
+        const mainApp = document.getElementById('main-app');
+        const questionsContainer = document.getElementById('questions-container');
+        const submitBtn = document.getElementById('submit-btn');
+        const scoreDisplay = document.getElementById('score-display');
+        const scoreValue = document.getElementById('score-value');
+        const errorMsg = document.getElementById('error-msg');
+        const timerDisplay = document.getElementById('timer-display');
+        const timerContainer = document.getElementById('timer-container');
+        const sloReportContainer = document.getElementById('slo-report-container');
+        const mobileActionBar = document.getElementById('mobile-action-bar');
+        const desktopActions = document.getElementById('desktop-actions');
+        const postSubmitActions = document.getElementById('post-submit-actions');
+
+        function unlockContent() {
+            const input = document.getElementById('access-code').value.trim().toUpperCase();
+            if (VALID_CODES.includes(input)) {
+                gateScreen.classList.add('hidden');
+                mainApp.classList.remove('hidden');
+                mainApp.classList.add('flex');
+                
+                mobileActionBar.classList.remove('translate-y-full');
+                
+                loadQuestions();
+                startTimer();
+            } else {
+                errorMsg.classList.remove('hidden');
+                setTimeout(() => errorMsg.classList.add('hidden'), 2000);
+            }
+        }
+
+        document.getElementById('access-code').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') unlockContent();
+        });
+
+        function init() {
+            submitBtn.addEventListener('click', () => gradeTest(false));
+            document.getElementById('mobile-submit-btn').addEventListener('click', () => gradeTest(false));
+        }
+
+        function startTimer() {
+            totalTimeSeconds = quizData.length * 60;
+            updateTimerUI();
+            
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                totalTimeSeconds--;
+                updateTimerUI();
+
+                if(totalTimeSeconds <= 60) {
+                    timerContainer.classList.add('timer-warning');
+                }
+
+                if (totalTimeSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    timerContainer.classList.remove('timer-warning');
+                    timerDisplay.innerText = "00:00";
+                    gradeTest(true); 
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            let minutes = Math.floor(totalTimeSeconds / 60);
+            let seconds = totalTimeSeconds % 60;
+            const timeString = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            timerDisplay.innerText = timeString;
+            
+            if (!isSubmitted) {
+                document.title = `(${timeString}) Critical Thinking | MDCAT`;
+            }
+        }
+
+        function loadQuestions() {
+            userAnswers = {};
+            isSubmitted = false;
+            document.title = "Critical Thinking Test | MDCAT 2026";
+            
+            document.getElementById('progress-container').classList.remove('hidden');
+            document.getElementById('progress-container').classList.add('flex');
+            scoreDisplay.classList.add('hidden');
+            scoreDisplay.classList.remove('md:flex');
+            
+            document.getElementById('mobile-progress-state').classList.remove('hidden');
+            document.getElementById('mobile-progress-state').classList.add('flex');
+            document.getElementById('mobile-result-state').classList.add('hidden');
+            document.getElementById('mobile-result-state').classList.remove('flex');
+            
+            sloReportContainer.classList.add('hidden');
+            submitBtn.classList.remove('hidden');
+            postSubmitActions.classList.add('hidden');
+            postSubmitActions.classList.remove('flex');
+            
+            timerContainer.classList.remove('hidden', 'timer-warning');
+            questionsContainer.innerHTML = '';
+            
+            updateProgressUI();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            quizData.forEach((q, index) => {
+                const qDiv = document.createElement('div');
+                qDiv.className = 'bg-white p-5 md:p-8 rounded-[1.25rem] md:rounded-[2rem] border border-blue-100 shadow-sm hover:shadow-md transition-shadow duration-300';
+                qDiv.id = `q-container-${q.id}`;
+                
+                let html = `
+                    <div class="flex items-start mb-4 md:mb-6">
+                        <span class="flex-shrink-0 bg-blue-100 text-blue-700 font-black w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center mr-3 md:mr-4 text-xs md:text-sm border border-blue-200">${index + 1}</span>
+                        <div><h3 class="text-slate-800 font-bold text-sm md:text-xl leading-relaxed mt-1 md:mt-0 break-words">${q.text}</h3></div>
+                    </div>
+                    <div class="space-y-2.5 md:space-y-3 pl-0 md:pl-14">
+                `;
+
+                q.options.forEach((opt, optIdx) => {
+                    const optId = `q${q.id}_opt${optIdx}`;
+                    html += `
+                        <div class="relative group">
+                            <input type="radio" name="q${q.id}" id="${optId}" value="${optIdx}" class="peer sr-only" onchange="handleSelect(${q.id}, ${optIdx})">
+                            <label for="${optId}" class="fast-tap flex items-center p-3 md:p-4 border-2 border-slate-100 rounded-xl cursor-pointer hover:bg-blue-50/50 hover:border-blue-200 transition-colors duration-75 bg-white select-none">
+                                <span class="opt-letter w-7 h-7 md:w-8 md:h-8 rounded-full border-2 border-slate-200 mr-3 md:mr-4 flex items-center justify-center text-xs md:text-sm font-black text-slate-400 group-hover:border-blue-300 group-hover:text-blue-400 transition-colors duration-75 flex-shrink-0">
+                                    ${String.fromCharCode(65 + optIdx)}
+                                </span>
+                                <span class="text-slate-600 font-semibold text-sm md:text-[15px] leading-snug break-words">${opt}</span>
+                            </label>
+                        </div>
+                    `;
+                });
+                
+                html += `</div>
+                         <div id="feedback-${q.id}" class="hidden mt-5 md:mt-6 pl-0 md:pl-14 text-xs md:text-sm font-bold p-3 md:p-4 rounded-xl"></div>
+                         <div id="exp-${q.id}" class="hidden mt-2.5 md:mt-3 pl-0 md:pl-14 text-xs md:text-sm text-slate-500 font-medium leading-relaxed">
+                             <strong class="text-blue-600">Explanation:</strong> ${q.exp}
+                         </div>`;
+                
+                qDiv.innerHTML = html;
+                questionsContainer.appendChild(qDiv);
+            });
+        }
+
+        window.handleSelect = function(qId, optIdx) {
+            if (!isSubmitted) {
+                userAnswers[qId] = optIdx;
+                updateProgressUI();
+            }
+        };
+
+        function updateProgressUI() {
+            const attemptedCount = Object.keys(userAnswers).length;
+            document.getElementById('attempted-count').innerText = attemptedCount;
+            const percentage = (attemptedCount / quizData.length) * 100;
+            document.getElementById('live-progress-bar').style.width = percentage + '%';
+            document.getElementById('mobile-attempted-count').innerText = attemptedCount;
+        }
+
+        function gradeTest(isAutoSubmit) {
+            clearInterval(timerInterval); 
+            timerContainer.classList.add('hidden'); 
+            timerContainer.classList.remove('timer-warning');
+            
+            document.getElementById('progress-container').classList.add('hidden');
+            document.getElementById('progress-container').classList.remove('flex');
+            
+            document.title = "Test Results | Critical Thinking";
+
+            let score = 0;
+            isSubmitted = true;
+            
+            submitBtn.classList.add('hidden');
+            postSubmitActions.classList.remove('hidden');
+            postSubmitActions.classList.add('flex');
+
+            let sloStats = {};
+            Object.keys(SLO_DEFS).forEach(key => {
+                sloStats[key] = { total: 0, correct: 0 };
+            });
+
+            quizData.forEach(q => {
+                const selected = userAnswers[q.id];
+                const correct = q.answer;
+                const inputs = document.getElementsByName(`q${q.id}`);
+                
+                if (sloStats[q.slo]) {
+                    sloStats[q.slo].total++;
+                }
+
+                inputs.forEach(input => input.disabled = true);
+                
+                const feedbackDiv = document.getElementById(`feedback-${q.id}`);
+                const expDiv = document.getElementById(`exp-${q.id}`);
+                
+                feedbackDiv.classList.remove('hidden');
+                expDiv.classList.remove('hidden');
+
+                if (selected === correct) {
+                    score++;
+                    if (sloStats[q.slo]) sloStats[q.slo].correct++;
+                    
+                    document.querySelector(`label[for="q${q.id}_opt${selected}"]`).classList.add('correct-ans');
+                    feedbackDiv.classList.add('bg-green-50', 'text-green-700', 'border', 'border-green-200');
+                    feedbackDiv.innerHTML = `<i class="fa-solid fa-circle-check mr-2 text-green-500 text-base md:text-lg"></i> Correct`;
+                } else {
+                    if (selected !== undefined) {
+                        document.querySelector(`label[for="q${q.id}_opt${selected}"]`).classList.add('wrong-ans');
+                    }
+                    document.querySelector(`label[for="q${q.id}_opt${correct}"]`).classList.add('correct-ans');
+                    feedbackDiv.classList.add('bg-red-50', 'text-red-700', 'border', 'border-red-200');
+                    
+                    let msg = "Incorrect.";
+                    if (selected === undefined) {
+                        msg = isAutoSubmit ? "Time's up! Unanswered." : "Left Blank.";
+                    }
+                    feedbackDiv.innerHTML = `<i class="fa-solid fa-circle-xmark mr-2 text-red-500 text-base md:text-lg"></i> ${msg} The correct answer is <strong>Option ${String.fromCharCode(65 + correct)}</strong>.`;
+                }
+            });
+
+            window.finalTestScore = score;
+
+            scoreValue.innerText = score;
+            scoreDisplay.classList.remove('hidden');
+            scoreDisplay.classList.add('md:flex');
+            
+            document.getElementById('mobile-score-value').innerText = score;
+            document.getElementById('mobile-progress-state').classList.add('hidden');
+            document.getElementById('mobile-progress-state').classList.remove('flex');
+            document.getElementById('mobile-result-state').classList.remove('hidden');
+            document.getElementById('mobile-result-state').classList.add('flex');
+            
+            generateSLOReport(sloStats);
+
+            if (score / quizData.length >= 0.8) {
+                confetti({ particleCount: 200, spread: 100, origin: { y: 0.6 }, colors: ['#2563eb', '#10b981', '#ffffff'] });
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function generateSLOReport(stats) {
+            const list = document.getElementById('slo-list');
+            list.innerHTML = '';
+
+            Object.keys(stats).forEach(sloKey => {
+                const stat = stats[sloKey];
+                if(stat.total === 0) return;
+
+                const percentage = Math.round((stat.correct / stat.total) * 100);
+                
+                let badgeColor, badgeText, barColor;
+                if (percentage >= 80) {
+                    badgeColor = 'bg-green-100 text-green-700 border-green-200';
+                    badgeText = 'Strong';
+                    barColor = 'bg-green-500';
+                } else if (percentage >= 50) {
+                    badgeColor = 'bg-yellow-100 text-yellow-700 border-yellow-200';
+                    badgeText = 'Review Needed';
+                    barColor = 'bg-yellow-400';
+                } else {
+                    badgeColor = 'bg-red-100 text-red-700 border-red-200';
+                    badgeText = 'Weak Area';
+                    barColor = 'bg-red-500';
+                }
+
+                const html = `
+                    <div class="p-3 md:p-4 rounded-xl border border-slate-100 bg-slate-50">
+                        <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 mb-2 md:mb-3">
+                            <div>
+                                <span class="text-[10px] md:text-xs font-black text-slate-400 uppercase tracking-widest mr-2">SLO ${sloKey}</span>
+                                <span class="font-bold text-sm md:text-base text-slate-700">${SLO_DEFS[sloKey]}</span>
+                            </div>
+                            <span class="px-2.5 py-1 text-[9px] md:text-[10px] font-black uppercase tracking-widest border rounded-full self-start sm:self-auto ${badgeColor}">
+                                ${badgeText}
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-3 md:gap-4">
+                            <div class="slo-bar-bg flex-grow">
+                                <div class="slo-bar-fill ${barColor}" style="width: ${percentage}%"></div>
+                            </div>
+                            <span class="font-black text-xs md:text-sm text-slate-600 min-w-[2.5rem] md:min-w-[3rem] text-right">${percentage}%</span>
+                        </div>
+                    </div>
+                `;
+                list.innerHTML += html;
+            });
+
+            sloReportContainer.classList.remove('hidden');
+        }
+
+        // WhatsApp Features
+        function shareResultsWhatsApp() {
+            const score = window.finalTestScore;
+            const message = `Hello Sir! I have completed the MDCAT Junoon LR TEST 2 (Critical Thinking).\n\nMy Score is: ${score} / 20\n\nPlease grant me access to the next module.`;
+            const whatsappUrl = `https://wa.me/923108447871?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        init();
+    </script>
+</body>
+</html>
